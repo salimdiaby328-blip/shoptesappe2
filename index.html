@@ -14,7 +14,73 @@
 <section class="about" id="marque"><div class="eyebrow">La marque</div><h2>SHOPTESAPPE</h2><p>Un univers streetwear et sportswear, avec une sélection de pièces pensées pour accompagner ton quotidien. Découvre le Drop 01.</p></section>
 <div class="notice">Les frais de livraison et le paiement en ligne seront configurés avant la mise en vente. Le panier ci-dessous est une première version de préparation de commande : aucune commande ni aucun paiement n'est encore enregistré.</div>
 <footer id="contact">SHOPTESAPPE · Streetwear & Sportswear · Contact : WhatsApp à configurer</footer>
-<button class="cartbar" id="cartToggle">Panier (<span id="count">0</span>) · <span id="sum">0,00 €</span></button><aside class="cartpanel" id="cartPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Ton panier</h2><button id="closeCart" aria-label="Fermer">✕</button></div><div id="cartItems" class="small">Ton panier est vide.</div><div class="total">Total articles : <span id="cartTotal">0,00 €</span></div><form class="checkout" id="orderForm"><h3>Préparer la commande</h3><p class="small">Ces informations servent uniquement à préparer le récapitulatif WhatsApp. Le paiement et l'enregistrement sécurisé seront ajoutés ensuite.</p><label>Nom et prénom</label><input id="customerName" required><label>Téléphone</label><input id="customerPhone" type="tel" required><label>Adresse de livraison</label><textarea id="customerAddress" required placeholder="Numéro, rue, code postal, ville"></textarea><button class="btn" type="submit">Préparer sur WhatsApp</button></form></aside>
+<button class="cartbar" id="cartToggle">Panier (<span id="count">0</span>) · <span id="sum">0,00 €</span></button><aside class="cartpanel" id="cartPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Ton panier</h2><button id="closeCart" aria-label="Fermer">✕</button></div><div id="cartItems" class="small">Ton panier est vide.</div><div class="total">Total articles : <span id="cartTotal">0,00 €</span></div><form class="checkout" id="orderForm"><h3>Préparer la commande</h3><p class="small">Ces informations servent uniquement à préparer le récapitulatif WhatsApp. Le paiement et l'enregistrement sécurisé seront ajoutés ensuite.</p><label>Nom et prénom</label><input id="customerName" required><label>Téléphone</label><input id="customerPhone" type="tel" required><label>Adresse de livraison</label><textarea id="customerAddress" required placeholder="Numéro, rue, code postal, ville"></textarea><button class="btn" type="submit">Commander par WhatsApp</button>
+        <button class="btn" id="payCard" type="button" style="margin-top:10px">Payer par carte bancaire</button>
+        <p class="small" id="paymentStatus" role="status" aria-live="polite"></p></form></aside>
 <script>
-const cart=[];const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});const panel=document.getElementById('cartPanel');function draw(){let qty=cart.reduce((a,x)=>a+x.qty,0),total=cart.reduce((a,x)=>a+x.qty*x.price,0);document.getElementById('count').textContent=qty;document.getElementById('sum').textContent=euro(total);document.getElementById('cartTotal').textContent=euro(total);let box=document.getElementById('cartItems');box.innerHTML='';if(!cart.length){box.textContent='Ton panier est vide.';return}cart.forEach((x,i)=>{let line=document.createElement('div');line.className='cartline';let info=document.createElement('span');info.textContent=`${x.name} · taille ${x.size} · ${x.qty} × ${euro(x.price)}`;let actions=document.createElement('span');let minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{x.qty--;if(x.qty<=0)cart.splice(i,1);draw()};let plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{x.qty++;draw()};let del=document.createElement('button');del.textContent='Retirer';del.onclick=()=>{cart.splice(i,1);draw()};actions.append(minus,plus,del);line.append(info,actions);box.append(line)})}document.querySelectorAll('.add').forEach(btn=>btn.addEventListener('click',()=>{let card=btn.closest('.card'),name=card.dataset.name,size=card.querySelector('.size').value,found=cart.find(x=>x.name===name&&x.size===size);if(found)found.qty++;else cart.push({name,size,price:Number(card.dataset.price),qty:1});draw();panel.classList.add('open')}));document.getElementById('cartToggle').onclick=()=>panel.classList.toggle('open');document.getElementById('closeCart').onclick=()=>panel.classList.remove('open');document.getElementById('orderForm').onsubmit=e=>{e.preventDefault();if(!cart.length){alert('Ajoute au moins un article au panier.');return}const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim(),address=document.getElementById('customerAddress').value.trim(),lines=cart.map(x=>`- ${x.name}, taille ${x.size}, quantité ${x.qty} : ${euro(x.price*x.qty)}`).join('\n'),total=cart.reduce((a,x)=>a+x.price*x.qty,0);const msg=`Bonjour ShopTesAppe, je souhaite préparer cette commande :\n${lines}\nTotal articles : ${euro(total)}\nNom : ${name}\nTéléphone : ${phone}\nAdresse : ${address}\nMerci de me confirmer les frais de livraison et les modalités de paiement.`;window.open('https://wa.me/33760601114?text='+encodeURIComponent(msg),'_blank')};draw();
+const cart=[];const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});const panel=document.getElementById('cartPanel');function draw(){let qty=cart.reduce((a,x)=>a+x.qty,0),total=cart.reduce((a,x)=>a+x.qty*x.price,0);document.getElementById('count').textContent=qty;document.getElementById('sum').textContent=euro(total);document.getElementById('cartTotal').textContent=euro(total);let box=document.getElementById('cartItems');box.innerHTML='';if(!cart.length){box.textContent='Ton panier est vide.';return}cart.forEach((x,i)=>{let line=document.createElement('div');line.className='cartline';let info=document.createElement('span');info.textContent=`${x.name} · taille ${x.size} · ${x.qty} × ${euro(x.price)}`;let actions=document.createElement('span');let minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{x.qty--;if(x.qty<=0)cart.splice(i,1);draw()};let plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{x.qty++;draw()};let del=document.createElement('button');del.textContent='Retirer';del.onclick=()=>{cart.splice(i,1);draw()};actions.append(minus,plus,del);line.append(info,actions);box.append(line)})}document.querySelectorAll('.add').forEach(btn=>btn.addEventListener('click',()=>{let card=btn.closest('.card'),name=card.dataset.name,size=card.querySelector('.size').value,found=cart.find(x=>x.name===name&&x.size===size);if(found)found.qty++;else cart.push({name,size,price:Number(card.dataset.price),qty:1});draw();panel.classList.add('open')}));document.getElementById('cartToggle').onclick=()=>panel.classList.toggle('open');document.getElementById('closeCart').onclick=()=>panel.classList.remove('open');document.getElementById('orderForm').onsubmit=e=>{e.preventDefault();if(!cart.length){alert('Ajoute au moins un article au panier.');return}const name=document.getElementById('customerName').value.trim(),phone=document.getElementById('customerPhone').value.trim(),address=document.getElementById('customerAddress').value.trim(),lines=cart.map(x=>`- ${x.name}, taille ${x.size}, quantité ${x.qty} : ${euro(x.price*x.qty)}`).join('\n'),total=cart.reduce((a,x)=>a+x.price*x.qty,0);const msg=`Bonjour ShopTesAppe, je souhaite préparer cette commande :\n${lines}\nTotal articles : ${euro(total)}\nNom : ${name}\nTéléphone : ${phone}\nAdresse : ${address}\nMerci de me confirmer les frais de livraison et les modalités de paiement.`;window.open('https://wa.me/33760601114?text='+encodeURIComponent(msg),'_blank')};
+// Paiement par carte via la fonction sécurisée Supabase.
+// Remplacer uniquement la clé publique ci-dessous avant publication.
+// Ne jamais mettre une clé secrète Stripe ou service_role dans ce fichier.
+const SUPABASE_PUBLISHABLE_KEY = "COLLE_ICI_TA_CLE_PUBLIQUE_SUPABASE";
+const payCardButton = document.getElementById("payCard");
+const paymentStatus = document.getElementById("paymentStatus");
+
+if (payCardButton) {
+  payCardButton.addEventListener("click", async () => {
+    const form = document.getElementById("orderForm");
+    if (!cart.length) {
+      paymentStatus.textContent = "Ajoute au moins un article au panier.";
+      return;
+    }
+    if (form && !form.reportValidity()) return;
+    if (SUPABASE_PUBLISHABLE_KEY.startsWith("COLLE_")) {
+      paymentStatus.textContent = "La clé publique Supabase doit être ajoutée avant le paiement.";
+      return;
+    }
+
+    const productIds = {
+      "Veste softshell anthracite": "veste-anthracite",
+      "Veste softshell gris clair": "veste-gris-clair",
+      "Sweat à capuche bordeaux": "sweat-bordeaux"
+    };
+
+    const items = cart.map((item) => ({
+      id: productIds[item.name],
+      quantity: Number(item.qty),
+      size: item.size
+    }));
+
+    if (items.some(item => !item.id || !Number.isInteger(item.quantity) || item.quantity < 1)) {
+      paymentStatus.textContent = "Un article du panier ne peut pas être envoyé. Contacte-nous sur WhatsApp.";
+      return;
+    }
+
+    payCardButton.disabled = true;
+    paymentStatus.textContent = "Préparation du paiement sécurisé…";
+    try {
+      const response = await fetch(
+        "https://pigsniumpgirwfewgevg.supabase.co/functions/v1/create-checkout-session",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ items })
+        }
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        throw new Error(data.error || data.message || "Le paiement n'a pas pu être préparé.");
+      }
+      window.location.href = data.url;
+    } catch (error) {
+      paymentStatus.textContent = error.message || "Erreur. Réessaie ou commande par WhatsApp.";
+      payCardButton.disabled = false;
+    }
+  });
+}
+
+draw();
 </script></body></html>
