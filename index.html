@@ -21,7 +21,7 @@
 const cart=[];const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});const panel=document.getElementById('cartPanel');function draw(){
   let qty=cart.reduce((a,x)=>a+x.qty,0);
   let total=cart.reduce((a,x)=>a+x.qty*x.price,0);
-  let fee=Number(document.getElementById('deliveryChoice').value);
+  let fee=0;
 
   document.getElementById('count').textContent=qty;
   document.getElementById('sum').textContent=euro(total);
